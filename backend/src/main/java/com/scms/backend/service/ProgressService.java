@@ -1,5 +1,6 @@
 package com.scms.backend.service;
 
+import com.scms.backend.exception.ApiException;
 import com.scms.backend.model.Course;
 import com.scms.backend.model.Progress;
 import com.scms.backend.model.Student;
@@ -29,25 +30,25 @@ public class ProgressService {
 
     public List<Progress> getMyProgress(String email) {
         Student student = studentRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> ApiException.unauthorized("Student not found"));
         return progressRepository.findByStudent(student);
     }
 
     @Transactional
     public Progress completeModule(String email, Long courseId) {
         Student student = studentRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> ApiException.unauthorized("Student not found"));
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> ApiException.notFound("Course not found"));
 
         Progress progress = progressRepository.findByStudentAndCourse(student, course)
-                .orElseThrow(() -> new RuntimeException("You are not enrolled in this course"));
+                .orElseThrow(() -> ApiException.badRequest("You are not enrolled in this course"));
 
         int total = course.getTotalModules() == null ? 6 : course.getTotalModules();
 
         if (progress.getCompletedModules() >= total) {
-            throw new RuntimeException("All modules already completed");
+            throw ApiException.conflict("All modules already completed");
         }
 
         int done = progress.getCompletedModules() + 1;

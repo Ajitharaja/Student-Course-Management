@@ -2,6 +2,7 @@ package com.scms.backend.controller;
 
 import com.scms.backend.model.Course;
 import com.scms.backend.service.CourseService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +18,8 @@ public class CourseController {
     private CourseService courseService;
 
     @PostMapping
-    public ResponseEntity<?> addCourse(@RequestBody Course course) {
+    public ResponseEntity<Course> addCourse(@Valid @RequestBody Course course) {
+        course.setId(null);
         return ResponseEntity.ok(courseService.addCourse(course));
     }
 
@@ -27,21 +29,13 @@ public class CourseController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getCourseById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(courseService.getCourseById(id));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<Course> getCourseById(@PathVariable Long id) {
+        return ResponseEntity.ok(courseService.getCourseById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCourse(@PathVariable Long id, @RequestBody Course course) {
-        try {
-            return ResponseEntity.ok(courseService.updateCourse(id, course));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<Course> updateCourse(@PathVariable Long id, @Valid @RequestBody Course course) {
+        return ResponseEntity.ok(courseService.updateCourse(id, course));
     }
 
     @DeleteMapping("/{id}")

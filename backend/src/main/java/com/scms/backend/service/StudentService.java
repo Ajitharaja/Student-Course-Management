@@ -1,11 +1,11 @@
 package com.scms.backend.service;
 
+import com.scms.backend.exception.ApiException;
 import com.scms.backend.model.Student;
 import com.scms.backend.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class StudentService {
@@ -13,24 +13,23 @@ public class StudentService {
     @Autowired
     private StudentRepository studentRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public Student registerStudent(Student student) {
         if (studentRepository.existsByEmail(student.getEmail())) {
-            throw new RuntimeException("Email already registered");
+            throw ApiException.conflict("Email already registered");
         }
+        student.setPassword(passwordEncoder.encode(student.getPassword()));
         return studentRepository.save(student);
     }
 
     public Student loginStudent(String email, String password) {
-        Optional<Student> studentOpt = studentRepository.findByEmail(email);
+        Student student = studentRepository.findByEmail(email)
+                .orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
 
-        if (studentOpt.isEmpty()) {
-            throw new RuntimeException("Invalid email or password");
-        }
-
-        Student student = studentOpt.get();
-
-        if (!student.getPassword().equals(password)) {
-            throw new RuntimeException("Invalid email or password");
+        if (!passwordEncoder.matches(password, student.getPassword())) {
+            throw ApiException.unauthorized("Invalid email or password");
         }
 
         return student;

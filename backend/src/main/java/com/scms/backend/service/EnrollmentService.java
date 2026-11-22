@@ -1,5 +1,6 @@
 package com.scms.backend.service;
 
+import com.scms.backend.exception.ApiException;
 import com.scms.backend.model.Course;
 import com.scms.backend.model.Enrollment;
 import com.scms.backend.model.Progress;
@@ -36,13 +37,13 @@ public class EnrollmentService {
     @Transactional
     public Enrollment enroll(String email, Long courseId) {
         Student student = studentRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> ApiException.unauthorized("Student not found"));
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> ApiException.notFound("Course not found"));
 
         if (enrollmentRepository.existsByStudentAndCourse(student, course)) {
-            throw new RuntimeException("Already enrolled in this course");
+            throw ApiException.conflict("Already enrolled in this course");
         }
 
         Enrollment enrollment = new Enrollment();
@@ -69,7 +70,7 @@ public class EnrollmentService {
 
     public List<Enrollment> getMyEnrollments(String email) {
         Student student = studentRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> ApiException.unauthorized("Student not found"));
         return enrollmentRepository.findByStudent(student);
     }
 }

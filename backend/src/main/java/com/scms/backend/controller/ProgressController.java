@@ -19,26 +19,18 @@ public class ProgressController {
 
     @GetMapping("/my")
     public ResponseEntity<?> myProgress(Authentication authentication) {
-        try {
-            List<Map<String, Object>> result = progressService
-                    .getMyProgress(authentication.getName())
-                    .stream()
-                    .map(this::toResponse)
-                    .toList();
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        List<Map<String, Object>> result = progressService
+                .getMyProgress(authentication.getName())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{courseId}/complete")
     public ResponseEntity<?> completeModule(@PathVariable Long courseId, Authentication authentication) {
-        try {
-            Progress updated = progressService.completeModule(authentication.getName(), courseId);
-            return ResponseEntity.ok(toResponse(updated));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        Progress updated = progressService.completeModule(authentication.getName(), courseId);
+        return ResponseEntity.ok(toResponse(updated));
     }
 
     private Map<String, Object> toResponse(Progress p) {

@@ -1,5 +1,6 @@
 package com.scms.backend.service;
 
+import com.scms.backend.exception.ApiException;
 import com.scms.backend.model.Course;
 import com.scms.backend.repository.CourseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ public class CourseService {
 
     public Course getCourseById(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> ApiException.notFound("Course not found"));
     }
 
     public Course updateCourse(Long id, Course updatedCourse) {
@@ -48,6 +49,9 @@ public class CourseService {
     }
 
     public void deleteCourse(Long id) {
+        if (!courseRepository.existsById(id)) {
+            throw ApiException.notFound("Course not found");
+        }
         courseRepository.deleteById(id);
     }
 }
