@@ -12,3 +12,5 @@ backend/*.iml
 
 # General
 .DS_Store
+
+backend/src/main/resources/secrets.properties
