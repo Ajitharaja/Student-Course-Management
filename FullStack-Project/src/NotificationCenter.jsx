@@ -3,7 +3,7 @@ import { Client } from "@stomp/stompjs";
 import { useAuth } from "./AuthContext";
 import "./NotificationCenter.css";
 
-const WS_URL = "ws://localhost:8080/ws";
+import { WS_URL } from "./config";
 
 const LABELS = {
   ENROLLMENT: "Enrollment",

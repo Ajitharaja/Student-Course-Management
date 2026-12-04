@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import "./Auth.css";
 
-const API_URL = "http://localhost:8080/api/students";
+import { API_BASE } from "./config";
+const API_URL = `${API_BASE}/students`;
 
 function Login() {
   const { login } = useAuth();

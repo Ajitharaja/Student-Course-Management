@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
 
-const API_URL = "http://localhost:8080/api/students";
+import { API_BASE } from "./config";
+const API_URL = `${API_BASE}/students`;
 
 
 function Register() {

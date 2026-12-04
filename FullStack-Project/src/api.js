@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8080/api";
+import { API_BASE } from "./config";
 
 export async function authFetch(path, options = {}) {
   const token = localStorage.getItem("token");
